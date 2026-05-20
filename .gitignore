@@ -22,5 +22,8 @@ __MACOSX/
 teleop/data/
 teleop/utils/data/
 episode_0*
+converted_lerobot/
+share_packages/
+recovered_codex_chats/
 .vscode/
 *.pkl

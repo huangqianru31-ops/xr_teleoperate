@@ -74,6 +74,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     # basic control parameters
     parser.add_argument('--frequency', type = float, default = 30.0, help = 'control and record \'s frequency')
+    parser.add_argument('--arm-reach-scale', type=float, default=None, help='Scale XR wrist translation before IK; default is 1.12 for BrainCo simulation, otherwise 1.0')
     parser.add_argument('--input-mode', type=str, choices=['hand', 'controller'], default='hand', help='Select XR device input tracking source')
     parser.add_argument('--display-mode', type=str, choices=['immersive', 'ego', 'pass-through'], default='immersive', help='Select XR device display mode')
     parser.add_argument('--arm', type=str, choices=['G1_29', 'G1_23', 'H1_2', 'H1'], default='G1_29', help='Select arm controller')
@@ -144,8 +145,12 @@ if __name__ == '__main__':
             logger_mp.info(f"Enter debug mode: {'Success' if status == 0 else 'Failed'}")
 
         # arm
+        arm_reach_scale = args.arm_reach_scale
+        if arm_reach_scale is None:
+            arm_reach_scale = 1.12 if args.sim and args.ee == "brainco" else 1.0
+
         if args.arm == "G1_29":
-            arm_ik = G1_29_ArmIK()
+            arm_ik = G1_29_ArmIK(arm_reach_scale=arm_reach_scale)
             arm_ctrl = G1_29_ArmController(motion_mode=args.motion, simulation_mode=args.sim)
         elif args.arm == "G1_23":
             arm_ik = G1_23_ArmIK()

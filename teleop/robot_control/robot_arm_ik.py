@@ -16,11 +16,12 @@ sys.path.append(parent2_dir)
 from teleop.utils.weighted_moving_filter import WeightedMovingFilter
 
 class G1_29_ArmIK:
-    def __init__(self, Unit_Test = False, Visualization = False):
+    def __init__(self, Unit_Test = False, Visualization = False, arm_reach_scale = 1.0):
         np.set_printoptions(precision=5, suppress=True, linewidth=200)
 
         self.Unit_Test = Unit_Test
         self.Visualization = Visualization
+        self.arm_reach_scale = arm_reach_scale
 
         # fixed cache file path
         self.cache_path = "g1_29_model_cache.pkl"
@@ -255,7 +256,13 @@ class G1_29_ArmIK:
             self.init_data = current_lr_arm_motor_q
         self.opti.set_initial(self.var_q, self.init_data)
 
-        # left_wrist, right_wrist = self.scale_arms(left_wrist, right_wrist)
+        if self.arm_reach_scale != 1.0:
+            left_wrist, right_wrist = self.scale_arms(
+                left_wrist,
+                right_wrist,
+                human_arm_length=1.0,
+                robot_arm_length=self.arm_reach_scale,
+            )
         if self.Visualization:
             self.vis.viewer['L_ee_target'].set_transform(left_wrist)   # for visualization
             self.vis.viewer['R_ee_target'].set_transform(right_wrist)  # for visualization
